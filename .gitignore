@@ -1,0 +1,12 @@
+.DS_Store
+01-daily/*
+!01-daily/.gitkeep
+02-storms/*
+!02-storms/.gitkeep
+03-useful/*
+!03-useful/.gitkeep
+04-archive/*
+!04-archive/.gitkeep
+05-weekly/*
+!05-weekly/.gitkeep
+inbox.md
