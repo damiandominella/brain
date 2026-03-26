@@ -27,7 +27,8 @@ A local-first, markdown-based personal productivity system for tech leads and en
 ├── _scripts/              # Automation scripts
 │   ├── brain-day.sh
 │   ├── brain-weekly.sh
-│   └── brain-inbox.sh
+│   ├── brain-inbox.sh
+│   └── brain-ask.sh
 └── inbox.md               # Quick capture, processed every morning
 ```
 
@@ -67,6 +68,19 @@ Finds all daily files from Monday to today. Concatenates them and pipes to a loc
 
 Reads `inbox.md` and pipes it to a local LLM. For each item, the LLM suggests a destination (daily must/should/could, storms, useful, or delete) with a one-line reason. Does not auto-move anything — you stay in control.
 
+### `brain-ask.sh` (alias: `ask`)
+
+Ask your local LLM anything with your full brain as automatic context. Always loads: last 3 daily files, all of `02-storms/`, `03-useful/`, `04-archive/`, and last 3 weekly recaps. Pass extra files as additional arguments for one-off additions.
+
+```bash
+ask "What are the recurring themes in my brainstorms?"
+ask "Do I have anything relevant about system design?"
+ask "What was I working on last week?"
+ask "Summarize this extra doc" ~/some/other/file.md
+```
+
+Output goes to stdout. Does not write any files.
+
 ## Requirements
 
 - **Ollama** — local LLM runtime. Install: `brew install ollama`, then `ollama pull mistral`
@@ -91,4 +105,5 @@ alias today="~/brain/_scripts/brain-day.sh 0"
 alias tomorrow="~/brain/_scripts/brain-day.sh 1"
 alias weekly="~/brain/_scripts/brain-weekly.sh"
 alias inbox="~/brain/_scripts/brain-inbox.sh"
+alias ask="~/brain/_scripts/brain-ask.sh"
 ```
