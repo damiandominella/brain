@@ -50,9 +50,10 @@ A local-first, markdown-based personal productivity system for tech leads and en
 
 - Run `tomorrow` — creates tomorrow's daily file, rolls over today's unchecked tasks. Lets you plan the next day while context is fresh
 
-**End of week:**
+**End of week (or early next week):**
 
 - Run `weekly` — LLM reads all daily files from the week and generates a review with what got done, what didn't, rollover items, and suggested focus for next week
+- Forgot to run it on Friday? Run `weekly --last-week` (or `weekly -l`) on Monday/Tuesday to generate the review for the previous week
 
 ## Scripts
 
@@ -63,6 +64,17 @@ Creates a daily file from `00-templates/daily.md` for a given day offset. `today
 ### `brain-weekly.sh` (alias: `weekly`)
 
 Finds all daily files from Monday to today. Concatenates them and pipes to a local LLM which generates a structured weekly review: completed tasks, incomplete tasks with recommendations (carry forward, delegate, or kill), blockers, rollover items, and top 3 priorities for next week. Saves output to `05-weekly/wNN-YYYY.md` and opens it for editing.
+
+| Flag | Description |
+|------|-------------|
+| _(none)_ | Generates a review for the **current** week (Monday → today) |
+| `--last-week`, `-l` | Generates a review for the **previous** week (Monday → Sunday) — useful when running on Monday or Tuesday after missing the Friday review |
+
+```bash
+weekly            # current week
+weekly --last-week   # last week
+weekly -l            # same, short form
+```
 
 ### `brain-inbox.sh` (alias: `inbox`)
 

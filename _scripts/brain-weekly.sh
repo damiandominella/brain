@@ -7,9 +7,43 @@ WEEKLY_DIR="$BRAIN_DIR/05-weekly"
 MODEL="${BRAIN_MODEL:-mistral}"
 EDITOR="${EDITOR:-zed}"
 
-# Determine current ISO week number and year
-WEEK_NUM=$(date +%V)
-YEAR=$(date +%Y)
+# Parse arguments
+LAST_WEEK=false
+for arg in "$@"; do
+  case "$arg" in
+    --last-week|-l) LAST_WEEK=true ;;
+    *) echo "Unknown argument: $arg"; exit 1 ;;
+  esac
+done
+
+DOW=$(date +%u)
+
+if [[ "$(uname)" == "Darwin" ]]; then
+  if $LAST_WEEK; then
+    WEEK_NUM=$(date -v-7d +%V)
+    YEAR=$(date -v-7d +%Y)
+    MONDAY=$(date -v-"$((DOW + 6))d" +%Y-%m-%d)
+    END_DATE=$(date -v-"${DOW}d" +%Y-%m-%d)
+  else
+    WEEK_NUM=$(date +%V)
+    YEAR=$(date +%Y)
+    MONDAY=$(date -v-"$((DOW - 1))d" +%Y-%m-%d)
+    END_DATE=$(date +%Y-%m-%d)
+  fi
+else
+  if $LAST_WEEK; then
+    WEEK_NUM=$(date -d "7 days ago" +%V)
+    YEAR=$(date -d "7 days ago" +%Y)
+    MONDAY=$(date -d "$((DOW + 6)) days ago" +%Y-%m-%d)
+    END_DATE=$(date -d "${DOW} days ago" +%Y-%m-%d)
+  else
+    WEEK_NUM=$(date +%V)
+    YEAR=$(date +%Y)
+    MONDAY=$(date -d "$((DOW - 1)) days ago" +%Y-%m-%d)
+    END_DATE=$(date +%Y-%m-%d)
+  fi
+fi
+
 WEEK_FILE="$WEEKLY_DIR/w${WEEK_NUM}-${YEAR}.md"
 
 if [[ -f "$WEEK_FILE" ]]; then
@@ -20,23 +54,14 @@ fi
 
 mkdir -p "$WEEKLY_DIR"
 
-# Find Monday of current week
-DOW=$(date +%u)
-if [[ "$(uname)" == "Darwin" ]]; then
-  MONDAY=$(date -v-"$((DOW - 1))d" +%Y-%m-%d)
-else
-  MONDAY=$(date -d "$((DOW - 1)) days ago" +%Y-%m-%d)
-fi
-TODAY=$(date +%Y-%m-%d)
-
-echo "→ Scanning daily files from $MONDAY to $TODAY"
+echo "→ Scanning daily files from $MONDAY to $END_DATE"
 
 DAILY_CONTENT=""
 FILE_COUNT=0
 for f in "$DAILY_DIR"/*.md; do
   [[ -f "$f" ]] || continue
   BASENAME=$(basename "$f" .md)
-  if [[ ! "$BASENAME" < "$MONDAY" && ! "$BASENAME" > "$TODAY" ]]; then
+  if [[ ! "$BASENAME" < "$MONDAY" && ! "$BASENAME" > "$END_DATE" ]]; then
     DAILY_CONTENT+="
 --- $(basename "$f") ---
 $(cat "$f")
@@ -58,7 +83,7 @@ Below are my daily markdown files for this week. Each has tasks marked [x] (done
 
 Analyze them and output a weekly review in this EXACT markdown format:
 
-# Week W${WEEK_NUM} — ${MONDAY} → ${TODAY}
+# Week W${WEEK_NUM} — ${MONDAY} → ${END_DATE}
 
 ## review
 
